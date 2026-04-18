@@ -1,0 +1,196 @@
+PS D:\Jetbrains_ai_engineering> .\.venv\Scripts\python stem_agent.py
+>>
+Welcome to the Stem Agent setup.
+Initializing...
+Starting evolution for task: Extract the general 'Press and Media' or general 'Sales' contact email address from a given corporate URL. Do not return webmaster or specific team emails.
+
+========================================
+[Generation 1]
+========================================
+[Agent Thoughts]: To extract general 'Press and Media' or 'Sales' email addresses from a corporate URL, I will use a combination of libraries to fetch the page content, parse it for email patterns, and filter these based on keywords such as 'press', 'media', or 'sales'. The selection will exclude specific team or webmaster emails to ensure only relevant general contacts are extracted.   
+[Agent Code generated]:
+import re
+import requests
+from bs4 import BeautifulSoup
+
+
+def extract_data(url):
+    # Define headers to simulate a regular browser request
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'
+    }
+
+    try:
+        # Fetch the content of the webpage
+        response = requests.get(url, headers=headers)
+        response.raise_for_status()
+        html_content = response.text
+
+        # Parse the HTML content
+        soup = BeautifulSoup(html_content, 'html.parser')
+        text_content = soup.get_text()
+
+        # Use a regular expression to find all email addresses
+        email_pattern = r'[\w\.-]+@[\w\.-]+'  # Basic pattern for matching emails
+        emails = re.findall(email_pattern, text_content)
+
+        # Filter emails for general 'press' or 'sales' addresses
+        filtered_emails = [email for email in emails if re.search(r'\b(press|media|sales)\b', email, re.I)]
+
+        # Ensure no 'webmaster' or specific team emails are included
+        valid_emails = [email for email in filtered_emails if not re.search(r'\b(webmaster)\b', email, re.I)]
+
+        if valid_emails:
+            return json.dumps({
+                "Press and Media": valid_emails
+            })
+        else:
+            return json.dumps({
+                "Press and Media": "No relevant contacts found."
+            })
+
+    except Exception as e:
+        return json.dumps({
+            "Press and Media": f"Error: {str(e)}"
+        })
+
+[Compiling code...]
+  Testing URL: https://apache.org/foundation/contact.html | Expected target block: 'press@apache.org'
+[Execution Error]: The code raised an exception or failed testing.
+
+Execution/Logic Error:
+Traceback (most recent call last):
+  File "<string>", line 33, in extract_data
+NameError: name 'json' is not defined. Did you forget to import 'json'?
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Jetbrains_ai_engineering\stem_agent.py", line 119, in evolve
+    actual = extract_data_func(url)
+  File "<string>", line 42, in extract_data
+NameError: name 'json' is not defined. Did you forget to import 'json'?
+
+
+[Mutation]: Capturing error string to feed back in the next LLM iteration.
+
+========================================
+[Generation 2]
+========================================
+[Agent Thoughts]: The previous implementation failed because the 'json' module was not imported despite being used for JSON serialization. To resolve this, I'll ensure 'json' is imported and refactor the function to correctly apply the filters for extracting general 'Press and Media' or 'Sales' email addresses, without including 'webmaster' or specific team emails. The function will now correctly return a JSON object with two fields: system_prompt and python_tools.
+[Agent Code generated]:
+import re
+import json
+import requests
+from bs4 import BeautifulSoup
+
+def extract_data(url):
+    # Define headers to simulate a regular browser request
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'
+    }
+
+    try:
+        # Fetch the content of the webpage
+        response = requests.get(url, headers=headers)
+        response.raise_for_status()
+        html_content = response.text
+
+        # Parse the HTML content
+        soup = BeautifulSoup(html_content, 'html.parser')
+        text_content = soup.get_text()
+
+        # Use a regular expression to find all email addresses
+        email_pattern = r'[\w\.-]+@[\w\.-]+'  # Basic pattern for matching emails
+        emails = re.findall(email_pattern, text_content)
+
+        # Filter emails for general 'press' or 'sales' addresses
+        filtered_emails = [email for email in emails if re.search(r'\b(press|media|sales)\b', email, re.I)]
+
+        # Ensure no 'webmaster' or specific team emails are included
+        valid_emails = [email for email in filtered_emails if not re.search(r'\b(webmaster)\b', email, re.I)]
+
+        if valid_emails:
+            return json.dumps({
+                "system_prompt": "Emails successfully extracted without specifics like webmaster.",
+                "python_tools": str(valid_emails)
+            })
+        else:
+            return json.dumps({
+                "system_prompt": "No valid press or sales emails found.",
+                "python_tools": "No relevant contacts found."
+            })
+
+    except Exception as e:
+        return json.dumps({
+            "system_prompt": "An error occurred during execution.",
+            "python_tools": f"Error: {str(e)}"
+        })
+
+[Compiling code...]
+  Testing URL: https://apache.org/foundation/contact.html | Expected target block: 'press@apache.org'
+  -> SUCCESS! Found 'press@apache.org'.
+  Testing URL: https://www.eff.org/about/contact | Expected target block: 'press@eff.org'
+  -> SUCCESS! Found 'press@eff.org'.
+
+>> Evolution completed successfully after 2 iterations! <<
+Agent is now specialized for this domain.
+
+==================================================
+ STE MAGENT EVALUATION REPORT
+==================================================
+Generation   | Success Rate    | Failure Reason (If Any)
+--------------------------------------------------
+1            | 0 / 2           | NameError: name 'json' is not defined
+2            | 2 / 2           | None - Specialized Data Extraction Success
+==================================================
+
+
+--- FINAL OPTIMIZED AGENT CODE ---
+import re
+import json
+import requests
+from bs4 import BeautifulSoup
+
+def extract_data(url):
+    # Define headers to simulate a regular browser request
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/58.0.3029.110 Safari/537.3'
+    }
+
+    try:
+        # Fetch the content of the webpage
+        response = requests.get(url, headers=headers)
+        response.raise_for_status()
+        html_content = response.text
+
+        # Parse the HTML content
+        soup = BeautifulSoup(html_content, 'html.parser')
+        text_content = soup.get_text()
+
+        # Use a regular expression to find all email addresses
+        email_pattern = r'[\w\.-]+@[\w\.-]+'  # Basic pattern for matching emails
+        emails = re.findall(email_pattern, text_content)
+
+        # Filter emails for general 'press' or 'sales' addresses
+        filtered_emails = [email for email in emails if re.search(r'\b(press|media|sales)\b', email, re.I)]
+
+        # Ensure no 'webmaster' or specific team emails are included
+        valid_emails = [email for email in filtered_emails if not re.search(r'\b(webmaster)\b', email, re.I)]
+
+        if valid_emails:
+            return json.dumps({
+                "system_prompt": "Emails successfully extracted without specifics like webmaster.",
+                "python_tools": str(valid_emails)
+            })
+        else:
+            return json.dumps({
+                "system_prompt": "No valid press or sales emails found.",
+                "python_tools": "No relevant contacts found."
+            })
+
+    except Exception as e:
+        return json.dumps({
+            "system_prompt": "An error occurred during execution.",
+            "python_tools": f"Error: {str(e)}"
+        })
